@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A2E5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FMSA Calendar">
+<meta name="description" content="FMSA events calendar, November 2026 to December 2027.">
+<title>FMSA Calendar</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --navy:#0A2E5C;--navy-2:#08356D;--blue:#0D4FA0;--gold:#F7C566;--orange:#F7A823;
+  --ink:#14213D;--ink-2:#1F2937;--muted:#4B5563;--muted-2:#6B7280;
+  --ground:#F3F5F9;--card:#FFFFFF;--line:#D6DEEA;--hover:#E6ECF5;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.locked{overflow:hidden}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+a{color:var(--blue)}a:hover{color:var(--navy-2)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+
+/* header */
+header{background:var(--navy);color:#fff}
+.hdr{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;padding-top:max(24px,env(safe-area-inset-top));padding-bottom:28px}
+.logo{width:132px;height:auto;display:block;flex:none}
+.titles{flex:1 1 220px;min-width:0}
+.kicker{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.sub{margin:6px 0 0;font-size:15px;color:#C9D6EA}
+.stats{display:flex;gap:12px}
+.stat{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 18px;min-width:96px}
+.stat .n{font-size:28px;font-weight:800}
+.stat .l{font-size:13px;color:#C9D6EA}
+
+/* toolbar */
+.toolbar{padding-top:20px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;background:#E2E8F2;border-radius:999px;padding:4px;gap:4px}
+.seg button{min-height:40px;padding:0 18px;border-radius:999px;border:0;background:transparent;font-size:14px;font-weight:700;color:#374151}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(10,46,92,.18)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:18px;height:18px;border-radius:5px;display:inline-block}
+.sw.solid{background:var(--blue)}
+.sw.dash{width:18px;height:18px;background:#FDEBC8;border:2px dashed #B7791F}
+.pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+.pills::-webkit-scrollbar{display:none}
+.pills>*{scroll-snap-align:start}
+.chip{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;background:#fff;color:var(--ink);border:1px solid var(--line)}
+.chip:hover{border-color:var(--blue)}
+.chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dot{width:10px;height:10px;border-radius:999px;display:inline-block;flex:none}
+
+/* layout */
+main{padding-top:16px;padding-bottom:48px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.card{background:var(--card);border-radius:16px;box-shadow:0 1px 2px rgba(10,46,92,.06),0 0 0 1px rgba(10,46,92,.06)}
+.yeargrid{flex:999 1 640px;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px}
+.month{padding:16px 14px 14px}
+.mhead{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 10px}
+.mhead h2{margin:0;font-size:17px;font-weight:700;color:var(--navy)}
+.count{font-size:12px;font-weight:600;color:var(--navy-2);background:var(--hover);padding:2px 8px;border-radius:999px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wd{text-align:center;font-size:11px;font-weight:600;color:var(--muted-2);padding:2px 0 6px}
+.day{width:100%;aspect-ratio:1/1;min-height:34px;border-radius:10px;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border:2px solid transparent;color:var(--ink-2);font-weight:500}
+.day.we{color:var(--muted-2)}
+.day:hover{background:var(--hover)}
+.day.today{background:#fff;border-color:var(--blue);color:var(--blue);font-weight:800}
+.day.ev{font-weight:800}
+.day.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+
+.monthview{flex:999 1 560px;min-width:0;max-width:760px;display:flex;flex-direction:column;gap:12px}
+.mpill{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:56px;min-height:48px;padding:0 10px;border-radius:12px;font-size:14px;font-weight:700;background:#fff;color:var(--ink);border:1px solid var(--line)}
+.mpill[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.mpill i{width:6px;height:6px;border-radius:999px;background:#D18A0E;display:block}
+.mpill[aria-pressed="true"] i{background:var(--gold)}
+.mpill i.none{visibility:hidden}
+.bigcal{padding:14px 12px;border-radius:18px}
+.bighead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.bighead h2{margin:0;font-size:22px;font-weight:800;color:var(--navy);text-align:center}
+.iconbtn{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center}
+.iconbtn:hover{background:var(--hover)}
+.bigcal .days{gap:4px}
+.bigcal .wd{font-size:12px}
+.bigcal .day{min-height:44px;border-radius:12px;font-size:16px}
+
+.panel{padding:20px}
+.monthview .panel{padding:16px;border-radius:18px}
+aside.panel{flex:1 1 320px;min-width:0}
+.panel h2,.panel h3{margin:0 0 4px;font-weight:800;color:var(--navy)}
+.panel h2{font-size:20px}.panel h3{font-size:17px;margin-bottom:8px}
+.hint{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.sheetlink{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600}
+.sync{margin:0 0 16px;font-size:12px;color:var(--muted-2)}
+.list{display:flex;flex-direction:column;gap:4px}
+.evrow{display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:10px;border:0;border-radius:12px;background:transparent;min-height:56px}
+.evrow:hover{background:#F1F5FB}
+.badge{flex:none;width:58px;height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.badge b{font-size:18px;font-weight:800;line-height:1}
+.badge small{font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.evtext{display:flex;flex-direction:column;gap:2px;min-width:0}
+.evtext strong{font-size:15px;font-weight:700;color:var(--ink)}
+.evtext span{font-size:13px;color:var(--muted)}
+.empty{margin:8px 0;font-size:14px;color:var(--muted)}
+
+/* dialog */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;align-items:center;padding:16px}
+.overlay[hidden]{display:none}
+.backdrop{position:absolute;inset:0;border:0;padding:0;background:rgba(10,22,40,.55)}
+.sheet{position:relative;width:100%;max-width:520px;max-height:90vh;max-height:90dvh;overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(10,22,40,.35);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+.shead{background:var(--navy);color:#fff;padding:18px 16px 16px 20px;display:flex;align-items:flex-start;gap:12px}
+.shead .wk{margin:0;font-size:13px;font-weight:600;color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+.shead .dt{margin:2px 0 0;font-size:24px;font-weight:800}
+.closebtn{width:44px;height:44px;flex:none;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center}
+.sbody{padding:16px;display:flex;flex-direction:column;gap:14px}
+.ecard{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;background:#F8FAFD;border:1px solid var(--line)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.st{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
+.st.ok{background:#E3F1E8;color:#1E5B34;border:1px solid #B9DCC6}
+.st.tbc{background:#fff;color:#7A4A0B;border:1px dashed #B7791F}
+.ecard h3{margin:0;font-size:19px;font-weight:800;color:var(--ink)}
+.meta{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#374151}
+.meta span{display:flex;gap:8px;align-items:flex-start}
+.meta svg{flex:none;margin-top:1px}
+.note{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.nonote{margin:0;font-size:16px;font-weight:600;color:var(--ink)}
+.nextup{display:flex;flex-direction:column;gap:2px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.nextup:hover{background:#F1F5FB}
+.nextup small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy-2)}
+.nextup strong{font-size:16px;font-weight:700}
+.nextup span{font-size:13px;color:var(--muted)}
+.snav{display:flex;justify-content:space-between;gap:8px;padding:0 16px 20px}
+.snav button{flex:1 1 0;justify-content:center;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600;color:var(--navy);display:inline-flex;align-items:center;gap:6px}
+.snav button:hover:not(:disabled){background:var(--hover)}
+
+.loading{padding:40px 0;font-size:15px;color:var(--muted)}
+footer{padding-bottom:max(24px,env(safe-area-inset-bottom));font-size:12px;color:var(--muted-2)}
+
+@media (max-width:640px){
+  .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .hdr{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:18px;gap:12px 16px}
+  h1{font-size:28px}.kicker{font-size:11px}.logo{width:96px}
+  .stats{width:100%;gap:8px}.stat{flex:1 1 0;min-width:0;padding:8px 12px}.stat .n{font-size:22px}
+  .legend{gap:10px;font-size:12px}
+  .overlay{align-items:flex-end;padding:0}
+  .sheet{border-radius:20px 20px 0 0;max-height:88vh;max-height:88dvh}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hdr">
+    <img class="logo" src="fmsa-logo.png" alt="FMSA logo" width="132" height="81">
+    <div class="titles">
+      <p class="kicker">Persatuan Pakar-Pakar Perubatan Keluarga Malaysia</p>
+      <h1>FMSA Calendar</h1>
+      <p class="sub">November 2026 – December 2027 · Tap any date to see what's happening.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="st-total">–</div><div class="l">events</div></div>
+      <div class="stat"><div class="n" id="st-ok">–</div><div class="l">confirmed</div></div>
+      <div class="stat"><div class="n" id="st-tbc">–</div><div class="l">date TBC</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap toolbar">
+  <div class="row">
+    <div class="seg" role="group" aria-label="Calendar view">
+      <button type="button" data-view="month" aria-pressed="false">Month</button>
+      <button type="button" data-view="year" aria-pressed="true">All months</button>
+    </div>
+    <div class="legend">
+      <span><i class="sw solid"></i>Confirmed</span>
+      <span><i class="sw dash"></i>Tentative · date TBC</span>
+    </div>
+  </div>
+  <div class="pills" id="chips" role="group" aria-label="Filter events"></div>
+</div>
+
+<main class="wrap" id="main"><p class="loading">Loading events…</p></main>
+
+<footer class="wrap"><span id="srcnote"></span></footer>
+
+<div class="overlay" id="overlay" hidden>
+  <button type="button" class="backdrop" data-close aria-label="Close"></button>
+  <div class="sheet" role="dialog" aria-modal="true" id="sheet"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---- Settings -----------------------------------------------------------
+  var SHEET_ID = '1hxsvgsvK-PDQwTyQRY0vUkviUrWXiFXVSi0EN18PXyA';
+  var SHEET_TAB = 'Events';
+  var SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
+  var CSV_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(SHEET_TAB);
+
+  // Months shown: November 2026 to December 2027
+  var PERIODS = [{ y: 2026, m: 10 }, { y: 2026, m: 11 }];
+  for (var pm = 0; pm < 12; pm++) PERIODS.push({ y: 2027, m: pm });
+  var FIRST_KEY = '2026-11-01', LAST_KEY = '2027-12-31';
+
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var MON3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var WD2 = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+
+  var TYPES = {
+    conf:     { label: 'Conference',      solid: '#0D4FA0', text: '#FFFFFF', tint: '#DCE7F7', line: '#0D4FA0' },
+    roadshow: { label: 'Roadshow',        solid: '#F7A823', text: '#1B1B1B', tint: '#FDEBC8', line: '#B7791F' },
+    agm:      { label: 'AGM',             solid: '#C8231B', text: '#FFFFFF', tint: '#FADBD8', line: '#C8231B' },
+    cme:      { label: 'CME',             solid: '#0F766E', text: '#FFFFFF', tint: '#D5EFEC', line: '#0F766E' },
+    council:  { label: 'Council meeting', solid: '#5B3FA8', text: '#FFFFFF', tint: '#E6E0F5', line: '#5B3FA8' },
+    other:    { label: 'Other',           solid: '#4B5563', text: '#FFFFFF', tint: '#E5E7EB', line: '#4B5563' }
+  };
+  var TYPE_ORDER = ['conf', 'roadshow', 'agm', 'cme', 'council', 'other'];
+  var TYPE_FROM_SHEET = { 'conference': 'conf', 'roadshow': 'roadshow', 'agm': 'agm', 'cme': 'cme', 'council meeting': 'council', 'other': 'other' };
+
+  // Built-in copy, used only if the sheet can't be reached (synced 1 Dec 2026)
+  var FALLBACK = [
+    ['SIS Kembara Cergas FMS Kelantan 2026','Other','2026-11-05','2026-11-05','Confirmed','Kelantan','FMS Kelantan',''],
+    ['FMS Kedah Takes on the 10K Steps Challenge: Move for Health!','Other','2026-11-20','2026-11-20','Confirmed','Kedah','FMS Kedah',''],
+    ['FMS Kedah Grand Dinner 2026: Denim & Glitter','Other','2026-11-20','2026-11-20','Confirmed','Kedah','FMS Kedah',''],
+    ['FMS Penang Program Sihat Itu Saya: Program Bowling','Other','2026-11-21','2026-11-21','Confirmed','Penang','FMS Penang',''],
+    ['NF-1 Module Development Workshop','Other','2026-12-05','2026-12-06','Confirmed','Venue to be confirmed','',''],
+    ['FMSA Roadshow 1','Roadshow','2027-03-20','2027-03-20','Tentative','Location to be confirmed','FMSA','Placeholder slot. Date, location and programme to be confirmed.'],
+    ['FMSA Roadshow 2','Roadshow','2027-05-22','2027-05-22','Tentative','Location to be confirmed','FMSA','Placeholder slot. Date, location and programme to be confirmed.'],
+    ['FMSA Annual General Meeting','AGM','2027-06-26','2027-06-26','Tentative','Venue to be confirmed','FMSA Council','Placeholder slot. Date, venue and agenda to be confirmed.'],
+    ['FMSC 2027 · Pre-conference','Conference','2027-08-13','2027-08-13','Confirmed','Selangor · venue to be announced','FMS Selangor','Pre-conference day ahead of the main FMSC 2027 programme.'],
+    ['FMSC 2027 · Main conference','Conference','2027-08-14','2027-08-16','Confirmed','Selangor · venue to be announced','FMS Selangor','Three days of the FMSC 2027 main conference programme.'],
+    ['FMSA Roadshow 3','Roadshow','2027-09-25','2027-09-25','Tentative','Location to be confirmed','FMSA','Placeholder slot. Date, location and programme to be confirmed.'],
+    ['FMSA Roadshow 4','Roadshow','2027-11-20','2027-11-20','Tentative','Location to be confirmed','FMSA','Placeholder slot. Date, location and programme to be confirmed.']
+  ];
+
+  // ---- Helpers ------------------------------------------------------------
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function keyOf(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+  function parseKey(k) { var p = k.split('-'); return { y: +p[0], m: +p[1] - 1, d: +p[2] }; }
+  function dateOf(k) { var p = parseKey(k); return new Date(p.y, p.m, p.d); }
+  function periodIdx(y, m) { for (var i = 0; i < PERIODS.length; i++) if (PERIODS[i].y === y && PERIODS[i].m === m) return i; return -1; }
+  function shiftKey(k, n) { var dt = dateOf(k); dt.setDate(dt.getDate() + n); var nk = keyOf(dt.getFullYear(), dt.getMonth(), dt.getDate()); return nk >= FIRST_KEY && nk <= LAST_KEY ? nk : null; }
+  function todayKey() { var t = new Date(); return keyOf(t.getFullYear(), t.getMonth(), t.getDate()); }
+  function monShort(y, m) { return MON3[m] + (y !== 2027 ? " '" + String(y).slice(2) : ''); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rangeText(e) {
+    var a = parseKey(e.start), b = parseKey(e.end);
+    if (e.start === e.end) return a.d + ' ' + MONTHS[a.m] + ' ' + a.y;
+    if (a.y === b.y && a.m === b.m) return a.d + '–' + b.d + ' ' + MONTHS[a.m] + ' ' + a.y;
+    if (a.y === b.y) return a.d + ' ' + MON3[a.m] + ' – ' + b.d + ' ' + MON3[b.m] + ' ' + a.y;
+    return a.d + ' ' + MON3[a.m] + ' ' + a.y + ' – ' + b.d + ' ' + MON3[b.m] + ' ' + b.y;
+  }
+
+  // Accepts 2027-08-14, 14/08/2027, 14-08-2027, or "14 Aug 2027"
+  function normDate(s) {
+    s = String(s || '').trim();
+    var m;
+    if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return keyOf(+m[1], +m[2] - 1, +m[3]);
+    if ((m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))) return keyOf(+m[3], +m[2] - 1, +m[1]);
+    var dt = new Date(s);
+    if (!isNaN(dt)) return keyOf(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    return null;
+  }
+
+  function parseCSV(text) {
+    var rows = [], row = [], cell = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else if (c !== '\r') cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  function toEvents(rows) {
+    var out = [];
+    rows.forEach(function (r, i) {
+      var title = (r[0] || '').trim();
+      if (!title) return;
+      var start = normDate(r[2]); if (!start) return;
+      var end = normDate(r[3]) || start;
+      if (end < start) end = start;
+      var type = TYPE_FROM_SHEET[(r[1] || '').trim().toLowerCase()] || 'other';
+      out.push({
+        id: 'e' + i, title: title, type: type, start: start, end: end,
+        confirmed: (r[4] || '').trim().toLowerCase() !== 'tentative',
+        where: (r[5] || '').trim() || 'Venue to be confirmed',
+        host: (r[6] || '').trim() || 'Organiser to be confirmed',
+        note: (r[7] || '').trim()
+      });
+    });
+    out.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+    return out;
+  }
+
+  // ---- State --------------------------------------------------------------
+  var tNow = new Date();
+  var ti = periodIdx(tNow.getFullYear(), tNow.getMonth());
+  var S = {
+    events: [],
+    filter: 'all',
+    view: window.innerWidth < 700 ? 'month' : 'year',
+    month: ti >= 0 ? ti : 2,
+    sel: null
+  };
+
+  var $main = document.getElementById('main');
+  var $chips = document.getElementById('chips');
+  var $overlay = document.getElementById('overlay');
+  var $sheet = document.getElementById('sheet');
+
+  function visible() { return S.events.filter(function (e) { return S.filter === 'all' || e.type === S.filter; }); }
+  function eventsOn(vis, k) { return vis.filter(function (e) { return e.start <= k && k <= e.end; }); }
+
+  function badgeStyle(e) {
+    var t = TYPES[e.type];
+    return e.confirmed
+      ? 'background:' + t.solid + ';color:' + t.text + ';border:2px solid ' + t.solid
+      : 'background:' + t.tint + ';color:#1B1B1B;border:2px dashed ' + t.line;
+  }
+
+  var ICON = {
+    prev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+    next: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+    close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    cal: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0D4FA0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+    pin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0D4FA0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    ppl: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0D4FA0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>',
+    sheet: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg>'
+  };
+
+  // ---- Rendering ----------------------------------------------------------
+  function monthHTML(pi, vis, big) {
+    var y = PERIODS[pi].y, m = PERIODS[pi].m, tk = todayKey();
+    var lead = (new Date(y, m, 1).getDay() + 6) % 7;
+    var days = new Date(y, m + 1, 0).getDate();
+    var seen = {}, cells = '';
+    WD2.forEach(function (w) { cells += '<div class="wd">' + w + '</div>'; });
+    for (var i = 0; i < lead; i++) cells += '<div aria-hidden="true"></div>';
+    for (var d = 1; d <= days; d++) {
+      var k = keyOf(y, m, d), evs = eventsOn(vis, k);
+      evs.forEach(function (e) { seen[e.id] = 1; });
+      var dow = new Date(y, m, d).getDay();
+      var cls = 'day', style = '';
+      if (evs.length) { cls += ' ev'; style = badgeStyle(evs[0]); }
+      else if (k === tk) cls += ' today';
+      else if (dow === 0 || dow === 6) cls += ' we';
+      if (S.sel === k) cls += ' sel';
+      var label = d + ' ' + MONTHS[m] + ' ' + y + (k === tk ? ' (today)' : '') + (evs.length ? ': ' + evs.map(function (e) { return e.title; }).join(', ') : '');
+      cells += '<button type="button" class="' + cls + '" data-date="' + k + '" aria-label="' + esc(label) + '"' + (style ? ' style="' + style + '"' : '') + '>' + d + '</button>';
+    }
+    var n = Object.keys(seen).length;
+    return { cells: cells, count: n, name: MONTHS[m] + ' ' + y };
+  }
+
+  function evRow(e) {
+    var a = parseKey(e.start);
+    return '<button type="button" class="evrow" data-date="' + e.start + '">' +
+      '<span class="badge" style="' + badgeStyle(e) + '"><b>' + a.d + '</b><small>' + esc(monShort(a.y, a.m)) + '</small></span>' +
+      '<span class="evtext"><strong>' + esc(e.title) + '</strong><span>' + esc(rangeText(e)) + ' · ' + (e.confirmed ? 'Confirmed' : 'Date TBC') + '</span></span></button>';
+  }
+
+  function render() {
+    var vis = visible();
+
+    document.getElementById('st-total').textContent = S.events.length;
+    document.getElementById('st-ok').textContent = S.events.filter(function (e) { return e.confirmed; }).length;
+    document.getElementById('st-tbc').textContent = S.events.filter(function (e) { return !e.confirmed; }).length;
+
+    document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-view') === S.view ? 'true' : 'false'); });
+
+    var chips = [{ id: 'all', label: 'All events', color: '#14213D' }];
+    TYPE_ORDER.forEach(function (t) { if (S.events.some(function (e) { return e.type === t; })) chips.push({ id: t, label: TYPES[t].label, color: TYPES[t].solid }); });
+    if (!chips.some(function (c) { return c.id === S.filter; })) S.filter = 'all';
+    $chips.innerHTML = chips.map(function (c) {
+      return '<button type="button" class="chip" data-filter="' + c.id + '" aria-pressed="' + (S.filter === c.id) + '"><i class="dot" style="background:' + c.color + '"></i>' + esc(c.label) + '</button>';
+    }).join('');
+
+    var linkHTML = '<a class="sheetlink" href="' + SHEET_URL + '" target="_blank" rel="noopener">' + ICON.sheet + 'Edit events in Google Sheet</a>';
+
+    if (S.view === 'month') {
+      var cm = Math.max(0, Math.min(PERIODS.length - 1, S.month));
+      var cy = PERIODS[cm].y, cmm = PERIODS[cm].m;
+      var ms = keyOf(cy, cmm, 1), me = keyOf(cy, cmm, new Date(cy, cmm + 1, 0).getDate());
+      var mo = monthHTML(cm, vis, true);
+      var mEvents = vis.filter(function (e) { return e.start <= me && e.end >= ms; });
+      var pills = PERIODS.map(function (p, i) {
+        var a = keyOf(p.y, p.m, 1), b = keyOf(p.y, p.m, new Date(p.y, p.m + 1, 0).getDate());
+        var has = vis.some(function (e) { return e.start <= b && e.end >= a; });
+        return '<button type="button" class="mpill" data-month="' + i + '" aria-pressed="' + (i === cm) + '" aria-label="' + MONTHS[p.m] + ' ' + p.y + (has ? ', has events' : '') + '">' + esc(monShort(p.y, p.m)) + '<i class="' + (has ? '' : 'none') + '"></i></button>';
+      }).join('');
+      $main.innerHTML =
+        '<section class="monthview" aria-label="Month view">' +
+          '<div class="pills" id="mpills" role="group" aria-label="Choose month">' + pills + '</div>' +
+          '<div class="card bigcal"><div class="bighead">' +
+            '<button type="button" class="iconbtn" data-step="-1" aria-label="Previous month"' + (cm === 0 ? ' disabled' : '') + '>' + ICON.prev + '</button>' +
+            '<h2>' + mo.name + '</h2>' +
+            '<button type="button" class="iconbtn" data-step="1" aria-label="Next month"' + (cm === PERIODS.length - 1 ? ' disabled' : '') + '>' + ICON.next + '</button>' +
+          '</div><div class="days">' + mo.cells + '</div></div>' +
+          '<div class="card panel"><h3>This month</h3><div class="list">' +
+            (mEvents.length ? mEvents.map(evRow).join('') : '<p class="empty">No FMSA events this month.</p>') +
+          '</div>' + linkHTML + '</div>' +
+        '</section>';
+      var act = document.querySelector('#mpills [aria-pressed="true"]');
+      if (act && act.scrollIntoView) { try { act.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} }
+    } else {
+      var grid = PERIODS.map(function (p, i) {
+        var mo = monthHTML(i, vis, false);
+        return '<div class="card month"><div class="mhead"><h2>' + mo.name + '</h2>' +
+          (mo.count ? '<span class="count">' + mo.count + (mo.count === 1 ? ' event' : ' events') + '</span>' : '') +
+          '</div><div class="days">' + mo.cells + '</div></div>';
+      }).join('');
+      $main.innerHTML =
+        '<section class="yeargrid" aria-label="All months, November 2026 to December 2027">' + grid + '</section>' +
+        '<aside class="card panel" aria-label="Events list"><h2>All events</h2>' +
+          '<p class="hint">Select an event to jump to its date.</p>' + linkHTML +
+          '<p class="sync" id="syncline">' + esc(S.syncText || '') + '</p>' +
+          '<div class="list">' + (vis.length ? vis.map(evRow).join('') : '<p class="empty">No events in this category yet.</p>') + '</div>' +
+        '</aside>';
+    }
+
+    renderSheet(vis);
+  }
+
+  function renderSheet(vis) {
+    if (!S.sel) { $overlay.hidden = true; document.body.classList.remove('locked'); return; }
+    var k = S.sel, p = parseKey(k), dt = dateOf(k);
+    var here = eventsOn(vis, k);
+    var prevK = shiftKey(k, -1), nextK = shiftKey(k, 1);
+    var body = '';
+    if (here.length) {
+      body = here.map(function (e) {
+        var t = TYPES[e.type];
+        return '<div class="ecard" style="border-top:4px solid ' + t.line + '">' +
+          '<div class="tags"><span class="tag" style="background:' + t.solid + ';color:' + t.text + '">' + esc(t.label) + '</span>' +
+          '<span class="st ' + (e.confirmed ? 'ok' : 'tbc') + '">' + (e.confirmed ? 'Confirmed' : 'Tentative · date TBC') + '</span></div>' +
+          '<h3>' + esc(e.title) + '</h3>' +
+          '<div class="meta"><span>' + ICON.cal + esc(rangeText(e)) + '</span><span>' + ICON.pin + esc(e.where) + '</span><span>' + ICON.ppl + esc(e.host) + '</span></div>' +
+          (e.note ? '<p class="note">' + esc(e.note) + '</p>' : '') +
+        '</div>';
+      }).join('');
+    } else {
+      var nxt = vis.filter(function (e) { return e.start > k; })[0];
+      body = '<p class="nonote">No FMSA events on this date.</p>' +
+        (nxt ? '<button type="button" class="nextup" data-date="' + nxt.start + '"><small>Next up</small><strong>' + esc(nxt.title) + '</strong><span>' + esc(rangeText(nxt)) + '</span></button>' : '');
+    }
+    var long = WEEKDAYS[dt.getDay()] + ', ' + p.d + ' ' + MONTHS[p.m] + ' ' + p.y;
+    $sheet.setAttribute('aria-label', long);
+    $sheet.innerHTML =
+      '<div class="shead"><div style="flex:1;min-width:0"><p class="wk">' + WEEKDAYS[dt.getDay()] + '</p><p class="dt">' + p.d + ' ' + MONTHS[p.m] + ' ' + p.y + '</p></div>' +
+      '<button type="button" class="closebtn" data-close aria-label="Close">' + ICON.close + '</button></div>' +
+      '<div class="sbody">' + body + '</div>' +
+      '<div class="snav"><button type="button" data-date="' + (prevK || '') + '"' + (prevK ? '' : ' disabled') + '>' + ICON.prev + 'Previous day</button>' +
+      '<button type="button" data-date="' + (nextK || '') + '"' + (nextK ? '' : ' disabled') + '>Next day' + ICON.next + '</button></div>';
+    var wasHidden = $overlay.hidden;
+    $overlay.hidden = false;
+    document.body.classList.add('locked');
+    if (wasHidden) { var c = $sheet.querySelector('.closebtn'); if (c) c.focus({ preventScroll: true }); }
+  }
+
+  // ---- Events -------------------------------------------------------------
+  var lastFocus = null;
+  function openDate(k) {
+    if (!k) return;
+    if (!S.sel) lastFocus = document.activeElement;
+    var p = parseKey(k);
+    S.sel = k;
+    var idx = periodIdx(p.y, p.m);
+    if (idx >= 0) S.month = idx;
+    render();
+  }
+  function closeSheet() {
+    S.sel = null;
+    render();
+    if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('button');
+    if (!t || t.disabled) return;
+    if (t.hasAttribute('data-close')) return closeSheet();
+    if (t.hasAttribute('data-date')) return openDate(t.getAttribute('data-date'));
+    if (t.hasAttribute('data-view')) { S.view = t.getAttribute('data-view'); return render(); }
+    if (t.hasAttribute('data-filter')) { S.filter = t.getAttribute('data-filter'); return render(); }
+    if (t.hasAttribute('data-month')) { S.month = +t.getAttribute('data-month'); return render(); }
+    if (t.hasAttribute('data-step')) { S.month = Math.max(0, Math.min(PERIODS.length - 1, S.month + +t.getAttribute('data-step'))); return render(); }
+  });
+  $overlay.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeSheet();
+  });
+
+  // ---- Load ---------------------------------------------------------------
+  function fmtTime(d) { return d.getDate() + ' ' + MON3[d.getMonth()] + ' ' + d.getFullYear() + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+
+  function useFallback(reason) {
+    S.events = toEvents(FALLBACK);
+    S.syncText = 'Showing saved copy (1 Dec 2026). ' + reason;
+    document.getElementById('srcnote').textContent = 'Live sheet unavailable — showing saved copy.';
+    render();
+  }
+
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+  fetch(CSV_URL + '&_=' + Date.now(), ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(function (txt) {
+      clearTimeout(timer);
+      if (/^\s*</.test(txt)) throw new Error('Sheet is not public');
+      var rows = parseCSV(txt);
+      if (rows.length && /title/i.test(rows[0][0] || '')) rows.shift();
+      var evs = toEvents(rows);
+      if (!evs.length) throw new Error('No events found');
+      S.events = evs;
+      S.syncText = 'Live from Google Sheet · loaded ' + fmtTime(new Date());
+      document.getElementById('srcnote').textContent = 'Events load live from the FMSA Google Sheet.';
+      render();
+    })
+    .catch(function (err) {
+      clearTimeout(timer);
+      useFallback(String(err && err.message || err).indexOf('public') >= 0 ? 'Make the sheet viewable by anyone with the link.' : '');
+    });
+})();
+</script>
+</body>
+</html>
